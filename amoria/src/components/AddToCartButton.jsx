@@ -1,13 +1,15 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
+import toast from "react-hot-toast";
 
 export default function AddToCartButton({ product }) {
   const { addToCart } = useCart();
 
   const handleAddToCart = () => {
     addToCart(product);
-    alert(`${product.name} added to cart! 🛒`);
+
+    toast.success(`${product.name} added to cart 🛒`);
   };
 
   return (

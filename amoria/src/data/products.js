@@ -17,6 +17,8 @@ const products = [
 
     category: "Home Decor",
 
+    badge: "Best Seller",
+
     price: "₹2499",
 
     rating: "4.9",
@@ -40,6 +42,8 @@ const products = [
 
     category: "Home Decor",
 
+    badge: "New Arrival",
+
     price: "₹1499",
 
     rating: "4.8",
@@ -62,6 +66,8 @@ const products = [
       "Luxury handmade resin phone cover with premium glossy finish. Stylish, durable and perfect for everyday use.",
 
     category: "Phone Accessories",
+
+    badge: "New Arrival",
 
     price: "₹699",
 

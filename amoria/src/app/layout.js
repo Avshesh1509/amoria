@@ -1,7 +1,14 @@
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
-import { Geist, Geist_Mono } from "next/font/google";
+import { WishlistProvider } from "@/context/WishlistContext";
+import { SearchProvider } from "@/context/SearchContext";
+import { CategoryProvider } from "@/context/CategoryContext";
+import { SortProvider } from "@/context/SortContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { Toaster } from "react-hot-toast";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
+import { Geist, Geist_Mono } from "next/font/google";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +30,37 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <CartProvider>
-          {children}
+          <WishlistProvider>
+            <SearchProvider>
+              <CategoryProvider>
+                <SortProvider>
+                  <AuthProvider>
+
+                    {children}
+                    <WhatsAppButton />
+
+
+                    <Toaster
+                      position="bottom-right"
+                      reverseOrder={false}
+                      toastOptions={{
+                        duration: 2500,
+                        style: {
+                          background: "#fff",
+                          color: "#6d28d9",
+                          border: "1px solid #ddd",
+                          borderRadius: "12px",
+                          padding: "16px",
+                          fontWeight: "600",
+                        },
+                      }}
+                    />
+
+                  </AuthProvider>
+                </SortProvider>
+              </CategoryProvider>
+            </SearchProvider>
+          </WishlistProvider>
         </CartProvider>
       </body>
     </html>
