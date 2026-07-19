@@ -17,8 +17,18 @@ export function AuthProvider({ children }) {
 
   // Login
   const login = (userData) => {
-    setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
+    const loggedInUser = {
+      ...userData,
+      isAdmin:
+        userData.email.toLowerCase() === "admin@amoria.com",
+    };
+
+    setUser(loggedInUser);
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify(loggedInUser)
+    );
   };
 
   // Logout
@@ -44,7 +54,9 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
+    throw new Error(
+      "useAuth must be used inside AuthProvider"
+    );
   }
 
   return context;

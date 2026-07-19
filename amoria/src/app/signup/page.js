@@ -3,8 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
+  const router = useRouter();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -20,40 +23,58 @@ export default function SignupPage() {
   };
 
   const handleSubmit = (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (form.password !== form.confirmPassword) {
-    alert("Passwords do not match!");
-    return;
-  }
+    if (form.password !== form.confirmPassword) {
+      toast.error("Passwords do not match!");
+      return;
+    }
 
-  const users = JSON.parse(localStorage.getItem("users")) || [];
+    const users = JSON.parse(localStorage.getItem("users")) || [];
 
-  const alreadyExists = users.find(
-    (user) => user.email === form.email
-  );
+    const alreadyExists = users.find(
+      (user) =>
+        user.email.toLowerCase() ===
+        form.email.toLowerCase()
+    );
 
-  if (alreadyExists) {
-    alert("Email already registered!");
-    return;
-  }
+    if (alreadyExists) {
+      toast.error("Email already registered!");
+      return;
+    }
 
-  users.push({
-    name: form.name,
-    email: form.email,
-    password: form.password,
-  });
+    const newUser = {
+      id: Date.now().toString(),
+      name: form.name,
+      email: form.email,
+      password: form.password,
 
-  localStorage.setItem("users", JSON.stringify(users));
+      // Admin Role
+      isAdmin:
+        form.email.toLowerCase() ===
+        "admin@amoria.com",
+    };
 
-  toast.success("Account Created Successfully 🎉");
-  setForm({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-};
+    users.push(newUser);
+
+    localStorage.setItem(
+      "users",
+      JSON.stringify(users)
+    );
+
+    toast.success("Account Created Successfully 🎉");
+
+    setForm({
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    });
+
+    setTimeout(() => {
+      router.push("/login");
+    }, 1000);
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-5">
@@ -68,7 +89,10 @@ export default function SignupPage() {
           Join Amoria today
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5"
+        >
 
           <input
             type="text"
