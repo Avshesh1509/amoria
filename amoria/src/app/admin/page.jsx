@@ -5,201 +5,289 @@ import {
   FaShoppingCart,
   FaUsers,
   FaRupeeSign,
-  FaStar,
 } from "react-icons/fa";
-
 import { useProducts } from "@/context/ProductContext";
+import AdminSalesChart from "@/components/AdminSalesChart";
 
-export default function AdminPage() {
 
+export default function AdminDashboard() {
   const { products } = useProducts();
 
-  // Total Products
-  const totalProducts = products.length;
+  const orders =
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("orders")) || []
+      : [];
 
-  // Total Categories
-  const totalCategories = new Set(
-    products.map((item) => item.category)
+  // Dashboard Stats
+  const totalProducts = products.length;
+  const totalOrders = orders.length;
+
+  const totalCustomers = new Set(
+    orders.map((order) => order.userEmail)
   ).size;
 
-  // Best Seller Count
-  const bestSeller = products.filter(
-    (item) => item.badge === "Best Seller"
-  ).length;
+  const totalRevenue = orders.reduce(
+    (sum, order) => sum + Number(order.total || 0),
+    0
+  );
 
-  // Average Rating
-  const averageRating =
+  // Recent Orders
+  const recentOrders = [...orders].reverse().slice(0, 5);
+
+  // Analytics
+  const latestProduct =
     products.length > 0
-      ? (
-          products.reduce(
-            (sum, item) =>
-              sum + Number(item.rating || 0),
-            0
-          ) / products.length
-        ).toFixed(1)
+      ? products[products.length - 1]
+      : null;
+
+  const topSellingProduct =
+    products.length > 0
+      ? products[0]
+      : null;
+
+  const averageOrderValue =
+    totalOrders > 0
+      ? Math.round(totalRevenue / totalOrders)
       : 0;
 
-  const stats = [
-
+  const cards = [
     {
       title: "Total Products",
       value: totalProducts,
-      icon: (
-        <FaBoxOpen className="text-3xl text-purple-700" />
-      ),
+      icon: <FaBoxOpen size={28} />,
+      color: "bg-blue-500",
     },
-
     {
-      title: "Categories",
-      value: totalCategories,
-      icon: (
-        <FaShoppingCart className="text-3xl text-green-600" />
-      ),
+      title: "Total Orders",
+      value: totalOrders,
+      icon: <FaShoppingCart size={28} />,
+      color: "bg-green-500",
     },
-
     {
-      title: "Best Seller",
-      value: bestSeller,
-      icon: (
-        <FaUsers className="text-3xl text-blue-600" />
-      ),
+      title: "Customers",
+      value: totalCustomers,
+      icon: <FaUsers size={28} />,
+      color: "bg-orange-500",
     },
-
     {
-      title: "Average Rating",
-      value: averageRating,
-      icon: (
-        <FaStar className="text-3xl text-yellow-500" />
-      ),
+      title: "Revenue",
+      value: `₹${totalRevenue}`,
+      icon: <FaRupeeSign size={28} />,
+      color: "bg-purple-600",
     },
-
   ];
 
   return (
-
     <div>
-
       {/* Heading */}
 
-      <div className="mb-8">
-
+      <div className="mb-10">
         <h1 className="text-4xl font-bold text-gray-800">
-          Dashboard
+          Admin Dashboard
         </h1>
 
         <p className="text-gray-500 mt-2">
-          Welcome to AMORIA Admin Panel
+          Welcome back 👋
         </p>
-
       </div>
 
-      {/* Stats */}
+      {/* Dashboard Cards */}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
 
-        {stats.map((item, index) => (
-
+        {cards.map((card, index) => (
           <div
             key={index}
-            className="bg-white rounded-2xl shadow-md p-6 flex justify-between items-center hover:shadow-xl transition"
+            className="bg-white rounded-2xl shadow-lg p-6 flex justify-between items-center hover:shadow-xl transition"
           >
-
             <div>
-
-              <h3 className="text-gray-500">
-                {item.title}
-              </h3>
+              <p className="text-gray-500">
+                {card.title}
+              </p>
 
               <h2 className="text-3xl font-bold mt-2">
-                {item.value}
+                {card.value}
               </h2>
-
             </div>
 
-            {item.icon}
-
+            <div
+              className={`${card.color} w-16 h-16 rounded-2xl flex items-center justify-center text-white`}
+            >
+              {card.icon}
+            </div>
           </div>
-
         ))}
 
       </div>
-            {/* Recent Products */}
+      <AdminSalesChart orders={orders} />
 
-      <div className="mt-10 bg-white rounded-2xl shadow-md p-6">
 
-        <div className="flex justify-between items-center mb-6">
+      {/* Recent Orders */}
 
-          <h2 className="text-2xl font-bold">
-            Recently Added Products
+      <div className="mt-10 bg-white rounded-2xl shadow-lg overflow-hidden">
+
+        <div className="px-6 py-5 border-b">
+
+          <h2 className="text-2xl font-bold text-gray-800">
+            Recent Orders
           </h2>
-
-          <span className="text-sm text-gray-500">
-            Showing latest 5 products
-          </span>
 
         </div>
 
-        {products.length > 0 ? (
+        {recentOrders.length === 0 ? (
 
-          <div className="space-y-4">
-
-            {[...products]
-              .reverse()
-              .slice(0, 5)
-              .map((product) => (
-
-                <div
-                  key={product.id}
-                  className="flex justify-between items-center border rounded-xl p-4 hover:bg-gray-50 transition"
-                >
-
-                  <div>
-
-                    <h3 className="font-semibold text-lg">
-                      {product.name}
-                    </h3>
-
-                    <p className="text-sm text-gray-500">
-                      {product.category}
-                    </p>
-
-                  </div>
-
-                  <div className="text-right">
-
-                    <p className="font-bold text-purple-700">
-                      {product.price}
-                    </p>
-
-                    <p className="text-sm text-gray-500">
-                      {product.badge || "No Badge"}
-                    </p>
-
-                  </div>
-
-                </div>
-
-              ))}
-
+          <div className="p-10 text-center text-gray-500">
+            No Orders Yet 📦
           </div>
 
         ) : (
 
-          <div className="text-center py-12 text-gray-500">
+          <table className="w-full">
 
-            <FaBoxOpen className="mx-auto text-5xl mb-4 text-gray-300" />
+            <thead className="bg-gray-100">
 
-            <p className="text-lg">
-              No Products Available
-            </p>
+              <tr>
+                <th className="text-left px-6 py-4">
+                  Customer
+                </th>
 
-            <p className="text-sm">
-              Add your first product to see it here.
-            </p>
+                <th className="text-left px-6 py-4">
+                  Payment
+                </th>
 
-          </div>
+                <th className="text-left px-6 py-4">
+                  Status
+                </th>
+
+                <th className="text-left px-6 py-4">
+                  Total
+                </th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {recentOrders.map((order) => (
+
+                <tr
+                  key={order.id}
+                  className="border-b hover:bg-gray-50"
+                >
+
+                  <td className="px-6 py-5">
+                    {order.userName || "Guest"}
+                  </td>
+
+                  <td className="px-6 py-5">
+                    {order.paymentMethod}
+                  </td>
+
+                  <td className="px-6 py-5">
+
+                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                      {order.status}
+                    </span>
+
+                  </td>
+
+                  <td className="px-6 py-5 font-bold text-purple-700">
+                    ₹{order.total}
+                  </td>
+
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
 
         )}
+
+      </div>
+
+      {/* Analytics Widgets */}
+
+      <div className="grid md:grid-cols-3 gap-6 mt-10">
+
+        {/* Top Selling */}
+
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+
+          <h3 className="text-lg font-bold text-gray-800 mb-4">
+            ⭐ Top Selling Product
+          </h3>
+
+          {topSellingProduct ? (
+            <>
+              <p className="text-xl font-bold text-purple-700">
+                {topSellingProduct.name}
+              </p>
+
+              <p className="text-gray-500 mt-2">
+                {topSellingProduct.category}
+              </p>
+
+              <p className="mt-4 text-2xl font-bold">
+                {topSellingProduct.price}
+              </p>
+            </>
+          ) : (
+            <p className="text-gray-500">
+              No Product Available
+            </p>
+          )}
+
+        </div>
+
+        {/* Latest Product */}
+
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+
+          <h3 className="text-lg font-bold text-gray-800 mb-4">
+            🆕 Latest Product
+          </h3>
+
+          {latestProduct ? (
+            <>
+              <p className="text-xl font-bold text-purple-700">
+                {latestProduct.name}
+              </p>
+
+              <p className="text-gray-500 mt-2">
+                {latestProduct.category}
+              </p>
+
+              <p className="mt-4 text-2xl font-bold">
+                {latestProduct.price}
+              </p>
+            </>
+          ) : (
+            <p className="text-gray-500">
+              No Product Available
+            </p>
+          )}
+
+        </div>
+
+        {/* Average Order */}
+
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+
+          <h3 className="text-lg font-bold text-gray-800 mb-4">
+            📦 Average Order Value
+          </h3>
+
+          <p className="text-5xl font-bold text-purple-700">
+            ₹{averageOrderValue}
+          </p>
+
+          <p className="text-gray-500 mt-3">
+            Based on all orders
+          </p>
+
+        </div>
 
       </div>
 
