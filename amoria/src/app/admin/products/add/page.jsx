@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { useProducts } from "@/context/ProductContext";
 
 export default function AddProductPage() {
   const router = useRouter();
+  const { addProduct } = useProducts();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -26,8 +28,13 @@ export default function AddProductPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const newProduct = {
+       id: Date.now().toString(),
+      ...formData,
+    };
 
-    console.log("New Product:", formData);
+    addProduct(newProduct);
+
 
     toast.success("Product Added Successfully 🎉");
 
