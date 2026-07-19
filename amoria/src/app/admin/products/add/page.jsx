@@ -20,34 +20,36 @@ export default function AddProductPage() {
   });
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const newProduct = {
-       id: Date.now().toString(),
-      ...formData,
-    };
 
-    addProduct(newProduct);
-
+    addProduct(formData);
 
     toast.success("Product Added Successfully 🎉");
+
+    setFormData({
+      name: "",
+      category: "",
+      price: "",
+      badge: "",
+      rating: "",
+      description: "",
+      image: "",
+    });
 
     router.push("/admin/products");
   };
 
   return (
     <div className="max-w-5xl mx-auto">
-
       {/* Heading */}
-
       <div className="mb-10">
-
         <h1 className="text-4xl font-bold text-gray-800">
           Add New Product
         </h1>
@@ -55,18 +57,14 @@ export default function AddProductPage() {
         <p className="text-gray-500 mt-2">
           Fill all product details below.
         </p>
-
       </div>
 
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-lg p-8 space-y-6"
       >
-
         {/* Product Name */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Product Name
           </label>
@@ -80,13 +78,10 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
-
         </div>
 
         {/* Category */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Category
           </label>
@@ -98,22 +93,17 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           >
-
             <option value="">Select Category</option>
             <option>Home Decor</option>
             <option>Phone Accessories</option>
             <option>Keychains</option>
             <option>Wall Art</option>
             <option>Jewellery</option>
-
           </select>
-
         </div>
 
         {/* Price */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Price
           </label>
@@ -127,12 +117,10 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
-
         </div>
-                {/* Image URL */}
 
+        {/* Image */}
         <div>
-
           <label className="block font-semibold mb-2">
             Product Image URL
           </label>
@@ -146,13 +134,10 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
-
         </div>
 
         {/* Badge */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Badge
           </label>
@@ -163,20 +148,15 @@ export default function AddProductPage() {
             onChange={handleChange}
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
           >
-
             <option value="">Select Badge</option>
             <option>Best Seller</option>
             <option>New Arrival</option>
             <option>Trending</option>
-
           </select>
-
         </div>
 
         {/* Rating */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Rating
           </label>
@@ -192,13 +172,10 @@ export default function AddProductPage() {
             step="0.1"
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
           />
-
         </div>
 
         {/* Description */}
-
         <div>
-
           <label className="block font-semibold mb-2">
             Description
           </label>
@@ -212,13 +189,10 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
-
         </div>
 
         {/* Buttons */}
-
         <div className="flex gap-4 pt-4">
-
           <button
             type="submit"
             className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-3 rounded-xl font-semibold transition"
@@ -233,11 +207,8 @@ export default function AddProductPage() {
           >
             Cancel
           </button>
-
         </div>
-
       </form>
-
     </div>
   );
 }
