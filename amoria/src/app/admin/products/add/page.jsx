@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useProducts } from "@/context/ProductContext";
+import ImageUpload from "@/components/ImageUpload";
 
 export default function AddProductPage() {
   const router = useRouter();
@@ -26,10 +27,21 @@ export default function AddProductPage() {
     }));
   };
 
+  const setImage = (url) => {
+  setFormData((prev) => ({
+    ...prev,
+    image: url,
+  }));
+};
+
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    addProduct(formData);
+   addProduct({
+  id: Date.now().toString(),
+  ...formData,
+});
 
     toast.success("Product Added Successfully 🎉");
 
@@ -120,21 +132,12 @@ export default function AddProductPage() {
         </div>
 
         {/* Image */}
-        <div>
-          <label className="block font-semibold mb-2">
-            Product Image URL
-          </label>
+        {/* Product Image */}
 
-          <input
-            type="text"
-            name="image"
-            value={formData.image}
-            onChange={handleChange}
-            placeholder="/image/product10.jpg"
-            className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
-            required
-          />
-        </div>
+<ImageUpload
+  image={formData.image}
+  setImage={setImage}
+/>
 
         {/* Badge */}
         <div>
