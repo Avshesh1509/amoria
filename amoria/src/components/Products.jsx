@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { FaThLarge, FaList } from "react-icons/fa";
 
-import products from "@/data/products";
+import { useProducts } from "@/context/ProductContext";
 import ProductCard from "./ProductCard";
 import CategoryFilter from "./CategoryFilter";
 import SortDropdown from "./SortDropdown";
@@ -20,6 +20,8 @@ export default function Products() {
   const { search } = useSearch();
   const { selectedCategory } = useCategory();
   const { sortBy } = useSort();
+
+  const { products } = useProducts();
 
   const [selectedPrice, setSelectedPrice] = useState("All");
   const [selectedRating, setSelectedRating] = useState("All");

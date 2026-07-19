@@ -7,6 +7,7 @@ import { SortProvider } from "@/context/SortContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "react-hot-toast";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { ProductProvider } from "@/context/ProductContext";
 
 import { Geist, Geist_Mono } from "next/font/google";
 
@@ -31,35 +32,37 @@ export default function RootLayout({ children }) {
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <CartProvider>
           <WishlistProvider>
-            <SearchProvider>
-              <CategoryProvider>
-                <SortProvider>
-                  <AuthProvider>
+            <ProductProvider>
+              <SearchProvider>
+                <CategoryProvider>
+                  <SortProvider>
+                    <AuthProvider>
 
-                    {children}
-                    <WhatsAppButton />
+                     {children}
+                     <WhatsAppButton />
 
 
-                    <Toaster
-                      position="bottom-right"
-                      reverseOrder={false}
-                      toastOptions={{
-                        duration: 2500,
-                        style: {
-                          background: "#fff",
-                          color: "#6d28d9",
-                          border: "1px solid #ddd",
-                          borderRadius: "12px",
-                          padding: "16px",
-                          fontWeight: "600",
-                        },
-                      }}
-                    />
+                     <Toaster
+                       position="bottom-right"
+                       reverseOrder={false}
+                       toastOptions={{
+                         duration: 2500,
+                         style: {
+                           background: "#fff",
+                           color: "#6d28d9",
+                           border: "1px solid #ddd",
+                           borderRadius: "12px",
+                           padding: "16px",
+                           fontWeight: "600",
+                         },
+                       }}
+                     />
 
-                  </AuthProvider>
-                </SortProvider>
-              </CategoryProvider>
-            </SearchProvider>
+                    </AuthProvider>
+                  </SortProvider>
+                </CategoryProvider>
+              </SearchProvider>
+            </ProductProvider>
           </WishlistProvider>
         </CartProvider>
       </body>

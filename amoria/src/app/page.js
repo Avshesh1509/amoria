@@ -16,11 +16,11 @@ export default function Home() {
       <Navbar />
 
       <HeroSlider />
+
       <FeaturedCollections />
 
       <Brands />
 
-      
       <FeaturedProducts />
 
       <StatsSection />

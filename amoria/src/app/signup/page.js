@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 export default function SignupPage() {
   const [form, setForm] = useState({
@@ -45,8 +46,7 @@ export default function SignupPage() {
 
   localStorage.setItem("users", JSON.stringify(users));
 
-  alert("Account created successfully! Please login.");
-
+  toast.success("Account Created Successfully 🎉");
   setForm({
     name: "",
     email: "",
