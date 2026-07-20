@@ -18,6 +18,7 @@ export default function AddProductPage() {
     rating: "",
     description: "",
     image: "",
+    images: ["", "", "", ""],
   });
 
   const handleChange = (e) => {
@@ -27,21 +28,27 @@ export default function AddProductPage() {
     }));
   };
 
-  const setImage = (url) => {
-  setFormData((prev) => ({
-    ...prev,
-    image: url,
-  }));
-};
+  const setImage = (index, url) => {
+    const newImages = [...formData.images];
 
+    newImages[index] = url;
+
+    setFormData((prev) => ({
+      ...prev,
+      image: newImages[0],
+      images: newImages,
+    }));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-   addProduct({
-  id: Date.now().toString(),
-  ...formData,
-});
+    addProduct({
+      id: Date.now().toString(),
+      ...formData,
+      image: formData.images[0],
+      images: formData.images.filter((img) => img !== ""),
+    });
 
     toast.success("Product Added Successfully 🎉");
 
@@ -53,6 +60,7 @@ export default function AddProductPage() {
       rating: "",
       description: "",
       image: "",
+      images: ["", "", "", ""],
     });
 
     router.push("/admin/products");
@@ -60,7 +68,7 @@ export default function AddProductPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      {/* Heading */}
+
       <div className="mb-10">
         <h1 className="text-4xl font-bold text-gray-800">
           Add New Product
@@ -75,7 +83,7 @@ export default function AddProductPage() {
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-lg p-8 space-y-6"
       >
-        {/* Product Name */}
+
         <div>
           <label className="block font-semibold mb-2">
             Product Name
@@ -92,7 +100,6 @@ export default function AddProductPage() {
           />
         </div>
 
-        {/* Category */}
         <div>
           <label className="block font-semibold mb-2">
             Category
@@ -114,7 +121,6 @@ export default function AddProductPage() {
           </select>
         </div>
 
-        {/* Price */}
         <div>
           <label className="block font-semibold mb-2">
             Price
@@ -131,15 +137,41 @@ export default function AddProductPage() {
           />
         </div>
 
-        {/* Image */}
-        {/* Product Image */}
+        <div>
+          <label className="block font-semibold mb-4">
+            Product Images
+          </label>
 
-<ImageUpload
-  image={formData.image}
-  setImage={setImage}
-/>
+          <div className="grid md:grid-cols-2 gap-6">
 
-        {/* Badge */}
+            <ImageUpload
+              label="Image 1"
+              image={formData.images[0]}
+              setImage={(url) => setImage(0, url)}
+            />
+
+            <ImageUpload
+              label="Image 2"
+              image={formData.images[1]}
+              setImage={(url) => setImage(1, url)}
+            />
+
+            <ImageUpload
+              label="Image 3"
+              image={formData.images[2]}
+              setImage={(url) => setImage(2, url)}
+            />
+
+            <ImageUpload
+              label="Image 4"
+              image={formData.images[3]}
+              setImage={(url) => setImage(3, url)}
+            />
+
+          </div>
+
+        </div>
+
         <div>
           <label className="block font-semibold mb-2">
             Badge
@@ -158,7 +190,6 @@ export default function AddProductPage() {
           </select>
         </div>
 
-        {/* Rating */}
         <div>
           <label className="block font-semibold mb-2">
             Rating
@@ -177,7 +208,7 @@ export default function AddProductPage() {
           />
         </div>
 
-        {/* Description */}
+
         <div>
           <label className="block font-semibold mb-2">
             Description
@@ -192,26 +223,30 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
-        </div>
 
-        {/* Buttons */}
-        <div className="flex gap-4 pt-4">
-          <button
+          </div>
+
+{/* Buttons */}
+           <div className="flex gap-4 pt-4">
+            <button
             type="submit"
-            className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-3 rounded-xl font-semibold transition"
-          >
-            Save Product
-          </button>
+    className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-3 rounded-xl font-semibold transition"
+  >
+    Save Product
+  </button>
 
-          <button
-            type="button"
-            onClick={() => router.push("/admin/products")}
-            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-3 rounded-xl font-semibold transition"
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
-    </div>
-  );
+  <button
+    type="button"
+    onClick={() => router.push("/admin/products")}
+    className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-3 rounded-xl font-semibold transition"
+  >
+    Cancel
+  </button>
+
+</div>
+
+</form>
+
+</div>
+);
 }

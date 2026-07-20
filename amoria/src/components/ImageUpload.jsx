@@ -7,6 +7,7 @@ import { FaCloudUploadAlt, FaTrash } from "react-icons/fa";
 import toast from "react-hot-toast";
 
 export default function ImageUpload({
+  label,
   image,
   setImage,
 }) {
@@ -51,7 +52,7 @@ export default function ImageUpload({
     <div className="space-y-5">
 
       <label className="block text-sm font-semibold text-gray-700">
-        Product Image
+        {label}
       </label>
 
       {/* Upload Button */}
