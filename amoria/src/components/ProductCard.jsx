@@ -31,7 +31,7 @@ export default function ProductCard({
         view === "list" ? "flex flex-col md:flex-row" : ""
       }`}
     >
-      {/* Image */}
+      {/* IMAGE */}
       <div
         className={
           view === "list"
@@ -39,12 +39,21 @@ export default function ProductCard({
             : "relative overflow-hidden"
         }
       >
-        <Link href={`/products/${id}`}>
+        <Link
+          href={`/products/${id}`}
+          className="block relative z-20"
+          onClick={() => {
+            console.log("Clicked");
+            console.log("ID =", id);
+            console.log("LINK =", `/products/${id}`);
+          }}
+        >
           <Image
             src={image}
             alt={name}
             width={500}
             height={500}
+            unoptimized
             className={`object-cover transition-transform duration-500 group-hover:scale-110 ${
               view === "list"
                 ? "w-full h-72 md:h-full"
@@ -53,8 +62,8 @@ export default function ProductCard({
           />
         </Link>
 
-        {/* Category + Badge */}
-        <div className="absolute top-3 left-3 flex flex-col gap-2 z-20">
+        {/* Category */}
+        <div className="absolute top-3 left-3 flex flex-col gap-2 z-30">
           <span className="bg-purple-700 text-white text-xs px-3 py-1 rounded-full">
             {category}
           </span>
@@ -72,11 +81,12 @@ export default function ProductCard({
           )}
         </div>
 
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+        {/* Overlay (Click Block nahi karega) */}
+        <div className="pointer-events-none absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition duration-300"></div>
 
         {/* Quick View */}
         <button
+          type="button"
           onClick={() =>
             onQuickView?.({
               id,
@@ -89,14 +99,14 @@ export default function ProductCard({
               rating,
             })
           }
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white text-purple-700 px-5 py-2 rounded-full shadow-lg flex items-center gap-2 opacity-0 group-hover:opacity-100 hover:bg-purple-700 hover:text-white transition-all duration-300 z-30"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 bg-white text-purple-700 px-5 py-2 rounded-full shadow-lg flex items-center gap-2 opacity-0 group-hover:opacity-100 hover:bg-purple-700 hover:text-white transition-all duration-300"
         >
           <FaEye />
           Quick View
         </button>
       </div>
 
-      {/* Content */}
+      {/* CONTENT */}
       <div
         className={`p-6 flex flex-col justify-between ${
           view === "list" ? "flex-1" : ""

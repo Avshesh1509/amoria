@@ -1,40 +1,45 @@
-import products from "@/data/products";
+"use client";
+
+import { useProducts } from "@/context/ProductContext";
 import ProductCard from "./ProductCard";
 
-export default function RelatedProducts({ currentId, category }) {
+export default function RelatedProducts({
+  currentId,
+  category,
+}) {
+  const { products } = useProducts();
 
-  const relatedProducts = products.filter(
-    (product) =>
-      product.category === category &&
-      product.id !== currentId
-  );
+  const relatedProducts = products
+    .filter(
+      (item) =>
+        String(item.id) !== String(currentId) &&
+        item.category === category
+    )
+    .slice(0, 3);
 
   if (relatedProducts.length === 0) {
-    return null;
+    return (
+      <div className="text-center text-gray-500">
+        No Related Products
+      </div>
+    );
   }
 
   return (
-    <section className="mt-24">
-
-      <h2 className="text-4xl font-bold text-center mb-12">
-        You May Also Like
-      </h2>
-
-      <div className="grid md:grid-cols-3 gap-10">
-        {relatedProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            id={product.id}
-            image={product.image}
-            name={product.name}
-            description={product.description}
-            category={product.category}
-            price={product.price}
-            rating={product.rating}
-          />
-        ))}
-      </div>
-
-    </section>
+    <div className="grid md:grid-cols-3 gap-8">
+      {relatedProducts.map((product) => (
+        <ProductCard
+          key={product.id}
+          id={product.id}
+          image={product.image}
+          name={product.name}
+          description={product.description}
+          category={product.category}
+          price={product.price}
+          badge={product.badge}
+          rating={product.rating}
+        />
+      ))}
+    </div>
   );
 }
