@@ -9,6 +9,8 @@ import Footer from "@/components/Footer";
 import HomeReviews from "@/components/HomeReviews";
 import FeaturedCollections from "@/components/FeaturedCollections";
 import Brands from "@/components/Brands";
+import CustomResinCTA from "@/components/CustomResinCTA";
+import WhyCustomersLove from "@/components/WhyCustomersLove";
 
 export default function Home() {
   return (
@@ -21,11 +23,11 @@ export default function Home() {
 
       <Brands />
 
-      <FeaturedProducts />
-
-      <StatsSection />
-
       <Products />
+
+      <CustomResinCTA />
+
+     <WhyCustomersLove />
 
       <HomeReviews />
 

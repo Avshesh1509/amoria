@@ -1,63 +1,64 @@
 "use client";
 
-import Link from "next/link";
-import ProtectedRoute from "@/components/ProtectedRoute";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { FiCheckCircle } from "react-icons/fi";
 
 export default function OrderSuccessPage() {
-  const orderId = "#" + Date.now().toString().slice(-6);
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.push("/");
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [router]);
 
   return (
-    <ProtectedRoute>
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 px-6">
 
-        <div className="bg-white rounded-3xl shadow-2xl p-10 max-w-xl w-full text-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="bg-white rounded-3xl shadow-2xl p-10 max-w-md w-full text-center"
+      >
 
-          <div className="text-7xl mb-6">
-            🎉
-          </div>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.3, type: "spring" }}
+          className="flex justify-center mb-6"
+        >
+          <FiCheckCircle
+            className="text-green-500"
+            size={90}
+          />
+        </motion.div>
 
-          <h1 className="text-4xl font-bold text-green-600">
-            Order Placed Successfully!
-          </h1>
+        <h1 className="text-3xl font-bold text-gray-800">
+          Order Confirmed! 🎉
+        </h1>
 
-          <p className="text-gray-600 mt-4 text-lg">
-            Thank you for shopping with
-            <span className="font-bold text-purple-700">
-              {" "}AMORIA
-            </span>
-          </p>
+        <p className="text-gray-500 mt-4">
+          Thank you for shopping with AMORIA.
+        </p>
 
-          <div className="mt-8 bg-purple-50 rounded-xl p-5">
+        <p className="text-gray-500 mt-2">
+          Your order has been successfully placed.
+        </p>
 
-            <h2 className="text-lg font-semibold text-gray-700">
-              Order ID
-            </h2>
+        <button
+          onClick={() => router.push("/")}
+          className="mt-8 w-full bg-purple-700 hover:bg-purple-800 text-white py-3 rounded-xl font-semibold transition"
+        >
+          Continue Shopping
+        </button>
 
-            <p className="text-3xl font-bold text-purple-700 mt-2">
-              {orderId}
-            </p>
+      </motion.div>
 
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-4 mt-10">
-
-            <Link href="/" className="flex-1">
-              <button className="w-full bg-purple-700 text-white py-3 rounded-xl hover:bg-purple-800 transition">
-                Continue Shopping
-              </button>
-            </Link>
-
-            <Link href="/orders" className="flex-1">
-              <button className="w-full border-2 border-purple-700 text-purple-700 py-3 rounded-xl hover:bg-purple-700 hover:text-white transition">
-                View Orders
-              </button>
-            </Link>
-
-          </div>
-
-        </div>
-
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 }

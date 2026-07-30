@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import Image from "next/image";
+import {
+  FaPaperPlane,
+  FaGift,
+  FaBell,
+  FaLock,
+} from "react-icons/fa";
 
 export default function Newsletter() {
   const [email, setEmail] = useState("");
@@ -10,61 +17,532 @@ export default function Newsletter() {
     e.preventDefault();
 
     if (!email.includes("@")) {
-      toast.error("Please enter a valid email address.");
+      toast.error("Please enter a valid email address");
       return;
     }
 
-    toast.success("🎉 Thank you for subscribing!");
+    toast.success("🎉 Welcome to Amoria!");
 
     setEmail("");
   };
 
   return (
-    <section className="py-20 bg-gradient-to-r from-purple-700 via-purple-600 to-pink-500">
+    <section
+      className="
+        relative
+        py-16
+        sm:py-20
+        lg:py-28
+        overflow-hidden
+        bg-gradient-to-b
+        from-[#faf7f5]
+        via-white
+        to-[#faf7f5]
+      "
+    >
 
-      <div className="max-w-5xl mx-auto px-6">
+      {/* ================= DECORATIONS ================= */}
 
-        <div className="bg-white rounded-3xl shadow-2xl p-10 md:p-14 text-center">
+      <Image
+        src="/decorations/flower-top-left.png"
+        alt=""
+        width={180}
+        height={180}
+        className="
+          absolute
+          top-0
+          left-0
+          w-24
+          sm:w-36
+          lg:w-44
+          opacity-20
+          sm:opacity-25
+          pointer-events-none
+        "
+      />
 
-          <span className="inline-block bg-purple-100 text-purple-700 px-4 py-2 rounded-full font-semibold">
-            📩 Newsletter
-          </span>
+      <Image
+        src="/decorations/flower-bottom-right.png"
+        alt=""
+        width={200}
+        height={200}
+        className="
+          absolute
+          bottom-0
+          right-0
+          w-28
+          sm:w-40
+          lg:w-48
+          opacity-20
+          sm:opacity-25
+          pointer-events-none
+        "
+      />
 
-          <h2 className="text-5xl font-bold mt-6 text-gray-800">
-            Stay Updated
-          </h2>
+      {/* ================= CONTAINER ================= */}
 
-          <p className="text-gray-500 mt-5 text-lg">
-            Subscribe today and get
-            <span className="font-bold text-purple-700">
-              {" "}
-              10% OFF{" "}
-            </span>
-            on your first order.
-          </p>
+      <div
+        className="
+          relative
+          max-w-6xl
+          mx-auto
+          px-3
+          sm:px-6
+          lg:px-8
+        "
+      >
 
-          <form
-            onSubmit={handleSubscribe}
-            className="mt-10 flex flex-col md:flex-row gap-4"
+        {/* ================= NEWSLETTER CARD ================= */}
+
+        <div
+          className="
+            rounded-[28px]
+            sm:rounded-[35px]
+            lg:rounded-[40px]
+
+            overflow-hidden
+
+            shadow-[0_20px_60px_rgba(0,0,0,.08)]
+
+            bg-gradient-to-r
+            from-purple-700
+            via-purple-600
+            to-pink-500
+          "
+        >
+
+          <div
+            className="
+              px-4
+              sm:px-10
+              lg:px-16
+
+              py-10
+              sm:py-14
+              lg:py-16
+
+              text-center
+              text-white
+            "
           >
 
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 border-2 border-gray-200 rounded-xl px-6 py-4 text-lg focus:outline-none focus:border-purple-600"
-              required
-            />
+            {/* ================= BADGE ================= */}
 
-            <button
-              type="submit"
-              className="bg-gradient-to-r from-purple-600 to-pink-500 text-white px-8 py-4 rounded-xl font-semibold hover:scale-105 transition duration-300"
+            <span
+              className="
+                inline-flex
+                items-center
+                gap-2
+
+                bg-white/20
+                backdrop-blur-md
+
+                px-3
+                sm:px-5
+
+                py-1.5
+                sm:py-2
+
+                rounded-full
+
+                text-[10px]
+                sm:text-sm
+
+                font-semibold
+              "
             >
-              Subscribe
-            </button>
+              <FaBell />
 
-          </form>
+              Join Our Newsletter
+            </span>
+
+            {/* ================= HEADING ================= */}
+
+            <h2
+              className="
+                mt-4
+                sm:mt-5
+                lg:mt-6
+
+                text-3xl
+                sm:text-5xl
+                lg:text-6xl
+
+                font-extrabold
+
+                leading-tight
+              "
+            >
+              Stay Inspired
+            </h2>
+
+            {/* ================= DESCRIPTION ================= */}
+
+            <p
+              className="
+                mt-4
+                sm:mt-5
+                lg:mt-6
+
+                text-xs
+                sm:text-base
+                lg:text-lg
+
+                text-white/90
+
+                max-w-2xl
+                mx-auto
+
+                leading-5
+                sm:leading-7
+                lg:leading-8
+              "
+            >
+              Be the first to discover our newest handmade resin creations,
+              limited edition collections, exclusive offers and special
+              custom-order updates.
+            </p>
+
+            {/* ================= OFFER ================= */}
+
+            <div
+              className="
+                mt-6
+                sm:mt-7
+                lg:mt-8
+
+                inline-flex
+                items-center
+                justify-center
+                gap-2
+                sm:gap-3
+
+                bg-white
+                text-purple-700
+
+                px-4
+                sm:px-6
+
+                py-2
+                sm:py-3
+
+                rounded-full
+
+                text-[10px]
+                sm:text-sm
+                lg:text-base
+
+                font-bold
+
+                shadow-xl
+              "
+            >
+              <FaGift />
+
+              Get 10% OFF Your First Order
+            </div>
+
+            {/* =================================================
+                DESKTOP-STYLE EMAIL FORM
+            ================================================= */}
+
+            <form
+              onSubmit={handleSubscribe}
+              className="
+                mt-7
+                sm:mt-8
+                lg:mt-10
+
+                flex
+                flex-row
+
+                gap-2
+                sm:gap-3
+                lg:gap-4
+
+                w-full
+                max-w-3xl
+                mx-auto
+              "
+            >
+
+              {/* EMAIL */}
+
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="
+                  flex-1
+                  min-w-0
+
+                  h-11
+                  sm:h-14
+                  lg:h-16
+
+                  rounded-xl
+                  sm:rounded-2xl
+
+                  px-3
+                  sm:px-5
+                  lg:px-7
+
+                  text-gray-800
+
+                  text-[10px]
+                  sm:text-base
+                  lg:text-lg
+
+                  outline-none
+
+                  shadow-lg
+
+                  placeholder:text-gray-400
+                "
+              />
+
+              {/* SUBSCRIBE */}
+
+              <button
+                type="submit"
+                className="
+                  shrink-0
+
+                  h-11
+                  sm:h-14
+                  lg:h-16
+
+                  px-3
+                  sm:px-6
+                  lg:px-10
+
+                  rounded-xl
+                  sm:rounded-2xl
+
+                  bg-black
+                  hover:bg-gray-900
+
+                  transition
+
+                  text-white
+
+                  font-bold
+
+                  text-[10px]
+                  sm:text-sm
+                  lg:text-base
+
+                  flex
+                  items-center
+                  justify-center
+
+                  gap-1
+                  sm:gap-2
+                  lg:gap-3
+
+                  shadow-xl
+
+                  active:scale-95
+                "
+              >
+                <FaPaperPlane />
+
+                <span>
+                  Subscribe
+                </span>
+              </button>
+
+            </form>
+
+            {/* ================= BOTTOM FEATURES ================= */}
+
+            <div
+              className="
+                grid
+                grid-cols-3
+
+                gap-2
+                sm:gap-4
+                lg:gap-6
+
+                mt-8
+                sm:mt-10
+                lg:mt-14
+              "
+            >
+
+              {/* FEATURE 1 */}
+
+              <div
+                className="
+                  bg-white/10
+                  backdrop-blur-md
+
+                  rounded-xl
+                  sm:rounded-2xl
+
+                  p-2
+                  sm:p-4
+                  lg:p-5
+
+                  min-w-0
+                "
+              >
+
+                <h3
+                  className="
+                    font-bold
+
+                    text-[9px]
+                    sm:text-sm
+                    lg:text-lg
+
+                    leading-tight
+                  "
+                >
+                  Exclusive Offers
+                </h3>
+
+                <p
+                  className="
+                    text-white/80
+
+                    mt-1
+                    sm:mt-2
+
+                    text-[7px]
+                    sm:text-xs
+                    lg:text-sm
+
+                    leading-3
+                    sm:leading-5
+                  "
+                >
+                  Early access to discounts and premium launches.
+                </p>
+
+              </div>
+
+              {/* FEATURE 2 */}
+
+              <div
+                className="
+                  bg-white/10
+                  backdrop-blur-md
+
+                  rounded-xl
+                  sm:rounded-2xl
+
+                  p-2
+                  sm:p-4
+                  lg:p-5
+
+                  min-w-0
+                "
+              >
+
+                <h3
+                  className="
+                    font-bold
+
+                    text-[9px]
+                    sm:text-sm
+                    lg:text-lg
+
+                    leading-tight
+                  "
+                >
+                  New Collections
+                </h3>
+
+                <p
+                  className="
+                    text-white/80
+
+                    mt-1
+                    sm:mt-2
+
+                    text-[7px]
+                    sm:text-xs
+                    lg:text-sm
+
+                    leading-3
+                    sm:leading-5
+                  "
+                >
+                  Never miss our newest handmade resin products.
+                </p>
+
+              </div>
+
+              {/* FEATURE 3 */}
+
+              <div
+                className="
+                  bg-white/10
+                  backdrop-blur-md
+
+                  rounded-xl
+                  sm:rounded-2xl
+
+                  p-2
+                  sm:p-4
+                  lg:p-5
+
+                  min-w-0
+                "
+              >
+
+                <div
+                  className="
+                    flex
+                    items-center
+                    justify-center
+
+                    gap-1
+                    sm:gap-2
+
+                    font-bold
+
+                    text-[9px]
+                    sm:text-sm
+                    lg:text-lg
+
+                    leading-tight
+                  "
+                >
+
+                  <FaLock />
+
+                  Spam Free
+
+                </div>
+
+                <p
+                  className="
+                    text-white/80
+
+                    mt-1
+                    sm:mt-2
+
+                    text-[7px]
+                    sm:text-xs
+                    lg:text-sm
+
+                    leading-3
+                    sm:leading-5
+                  "
+                >
+                  Your email is safe. We never share your information.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
 
         </div>
 

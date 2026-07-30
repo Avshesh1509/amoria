@@ -32,7 +32,7 @@ export default function AboutStory() {
         {/* Right */}
         <div className="relative">
           <Image
-            src="/about-story.jpg"
+            src="/about-story12.jpg"
             alt="About AMORIA"
             width={700}
             height={700}

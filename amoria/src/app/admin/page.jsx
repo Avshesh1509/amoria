@@ -1,43 +1,77 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   FaBoxOpen,
   FaShoppingCart,
   FaUsers,
   FaRupeeSign,
 } from "react-icons/fa";
+
+import { supabase } from "@/lib/supabase";
 import { useProducts } from "@/context/ProductContext";
 import AdminSalesChart from "@/components/AdminSalesChart";
 
-
 export default function AdminDashboard() {
+
   const { products } = useProducts();
 
-  const orders =
-    typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("orders")) || []
-      : [];
+  const [orders, setOrders] = useState([]);
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", {
+        ascending: false,
+      });
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    setOrders(data);
+
+  };
 
   // Dashboard Stats
+
   const totalProducts = products.length;
+
   const totalOrders = orders.length;
 
   const totalCustomers = new Set(
-    orders.map((order) => order.userEmail)
+
+    orders.map(
+      (order) => order.customer_email
+    )
+
   ).size;
 
   const totalRevenue = orders.reduce(
-    (sum, order) => sum + Number(order.total || 0),
+
+    (sum, order) =>
+      sum + Number(order.total || 0),
+
     0
+
   );
 
   // Recent Orders
-  const recentOrders = [...orders].reverse().slice(0, 5);
+
+  const recentOrders = orders.slice(0, 5);
 
   // Analytics
+
   const latestProduct =
     products.length > 0
-      ? products[products.length - 1]
+      ? products[0]
       : null;
 
   const topSellingProduct =
@@ -47,41 +81,50 @@ export default function AdminDashboard() {
 
   const averageOrderValue =
     totalOrders > 0
-      ? Math.round(totalRevenue / totalOrders)
+      ? Math.round(
+          totalRevenue / totalOrders
+        )
       : 0;
 
   const cards = [
+
     {
       title: "Total Products",
       value: totalProducts,
       icon: <FaBoxOpen size={28} />,
       color: "bg-blue-500",
     },
+
     {
       title: "Total Orders",
       value: totalOrders,
       icon: <FaShoppingCart size={28} />,
       color: "bg-green-500",
     },
+
     {
       title: "Customers",
       value: totalCustomers,
       icon: <FaUsers size={28} />,
       color: "bg-orange-500",
     },
+
     {
       title: "Revenue",
       value: `₹${totalRevenue}`,
       icon: <FaRupeeSign size={28} />,
       color: "bg-purple-600",
     },
+
   ];
 
   return (
+
     <div>
-      {/* Heading */}
+            {/* Heading */}
 
       <div className="mb-10">
+
         <h1 className="text-4xl font-bold text-gray-800">
           Admin Dashboard
         </h1>
@@ -89,6 +132,7 @@ export default function AdminDashboard() {
         <p className="text-gray-500 mt-2">
           Welcome back 👋
         </p>
+
       </div>
 
       {/* Dashboard Cards */}
@@ -96,11 +140,14 @@ export default function AdminDashboard() {
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
 
         {cards.map((card, index) => (
+
           <div
             key={index}
             className="bg-white rounded-2xl shadow-lg p-6 flex justify-between items-center hover:shadow-xl transition"
           >
+
             <div>
+
               <p className="text-gray-500">
                 {card.title}
               </p>
@@ -108,6 +155,7 @@ export default function AdminDashboard() {
               <h2 className="text-3xl font-bold mt-2">
                 {card.value}
               </h2>
+
             </div>
 
             <div
@@ -115,12 +163,16 @@ export default function AdminDashboard() {
             >
               {card.icon}
             </div>
+
           </div>
+
         ))}
 
       </div>
-      <AdminSalesChart orders={orders} />
 
+      {/* Sales Chart */}
+
+      <AdminSalesChart orders={orders} />
 
       {/* Recent Orders */}
 
@@ -147,6 +199,7 @@ export default function AdminDashboard() {
             <thead className="bg-gray-100">
 
               <tr>
+
                 <th className="text-left px-6 py-4">
                   Customer
                 </th>
@@ -162,6 +215,7 @@ export default function AdminDashboard() {
                 <th className="text-left px-6 py-4">
                   Total
                 </th>
+
               </tr>
 
             </thead>
@@ -176,16 +230,39 @@ export default function AdminDashboard() {
                 >
 
                   <td className="px-6 py-5">
-                    {order.userName || "Guest"}
+
+                    <div>
+
+                      <p className="font-semibold">
+                        {order.customer_name}
+                      </p>
+
+                      <p className="text-sm text-gray-500">
+                        {order.customer_email}
+                      </p>
+
+                    </div>
+
                   </td>
 
                   <td className="px-6 py-5">
-                    {order.paymentMethod}
+                    {order.payment_method}
                   </td>
 
                   <td className="px-6 py-5">
 
-                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm font-semibold
+                      ${
+                        order.status === "Pending"
+                          ? "bg-red-100 text-red-700"
+                          : order.status === "Processing"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : order.status === "Shipped"
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-green-100 text-green-700"
+                      }`}
+                    >
                       {order.status}
                     </span>
 
@@ -206,12 +283,11 @@ export default function AdminDashboard() {
         )}
 
       </div>
-
-      {/* Analytics Widgets */}
+            {/* Analytics Widgets */}
 
       <div className="grid md:grid-cols-3 gap-6 mt-10">
 
-        {/* Top Selling */}
+        {/* Top Selling Product */}
 
         <div className="bg-white rounded-2xl shadow-lg p-6">
 
@@ -220,7 +296,9 @@ export default function AdminDashboard() {
           </h3>
 
           {topSellingProduct ? (
+
             <>
+
               <p className="text-xl font-bold text-purple-700">
                 {topSellingProduct.name}
               </p>
@@ -230,13 +308,17 @@ export default function AdminDashboard() {
               </p>
 
               <p className="mt-4 text-2xl font-bold">
-                {topSellingProduct.price}
+                ₹{topSellingProduct.price}
               </p>
+
             </>
+
           ) : (
+
             <p className="text-gray-500">
               No Product Available
             </p>
+
           )}
 
         </div>
@@ -250,7 +332,9 @@ export default function AdminDashboard() {
           </h3>
 
           {latestProduct ? (
+
             <>
+
               <p className="text-xl font-bold text-purple-700">
                 {latestProduct.name}
               </p>
@@ -260,18 +344,22 @@ export default function AdminDashboard() {
               </p>
 
               <p className="mt-4 text-2xl font-bold">
-                {latestProduct.price}
+                ₹{latestProduct.price}
               </p>
+
             </>
+
           ) : (
+
             <p className="text-gray-500">
               No Product Available
             </p>
+
           )}
 
         </div>
 
-        {/* Average Order */}
+        {/* Average Order Value */}
 
         <div className="bg-white rounded-2xl shadow-lg p-6">
 

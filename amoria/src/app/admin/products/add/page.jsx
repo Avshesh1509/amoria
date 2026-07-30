@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+
 import { useProducts } from "@/context/ProductContext";
 import ImageUpload from "@/components/ImageUpload";
 
 export default function AddProductPage() {
   const router = useRouter();
   const { addProduct } = useProducts();
+
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -21,12 +24,22 @@ export default function AddProductPage() {
     images: ["", "", "", ""],
   });
 
+  // ==========================================
+  // HANDLE INPUT CHANGE
+  // ==========================================
+
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: value,
     }));
   };
+
+  // ==========================================
+  // SET PRODUCT IMAGE
+  // ==========================================
 
   const setImage = (index, url) => {
     const newImages = [...formData.images];
@@ -35,41 +48,216 @@ export default function AddProductPage() {
 
     setFormData((prev) => ({
       ...prev,
-      image: newImages[0],
+      image: newImages[0] || "",
       images: newImages,
     }));
   };
 
-  const handleSubmit = (e) => {
+  // ==========================================
+  // SUBMIT PRODUCT
+  // ==========================================
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    addProduct({
-      id: Date.now().toString(),
-      ...formData,
-      image: formData.images[0],
-      images: formData.images.filter((img) => img !== ""),
-    });
+    // ------------------------------------------
+    // BASIC VALIDATION
+    // ------------------------------------------
 
-    toast.success("Product Added Successfully 🎉");
+    if (!formData.name.trim()) {
+      toast.error("Please enter product name.");
+      return;
+    }
 
-    setFormData({
-      name: "",
-      category: "",
-      price: "",
-      badge: "",
-      rating: "",
-      description: "",
-      image: "",
-      images: ["", "", "", ""],
-    });
+    if (!formData.category) {
+      toast.error("Please select a category.");
+      return;
+    }
 
-    router.push("/admin/products");
+    if (!formData.price) {
+      toast.error("Please enter product price.");
+      return;
+    }
+
+    if (!formData.description.trim()) {
+      toast.error("Please enter product description.");
+      return;
+    }
+
+    // ------------------------------------------
+    // PRICE
+    // ------------------------------------------
+
+    /*
+      User can enter:
+
+      ₹1499
+      ₹ 1499
+      ₹1,499
+      1499
+
+      Database will receive:
+
+      1499
+    */
+
+    const cleanPrice = Number(
+      String(formData.price).replace(/[₹,\s]/g, "")
+    );
+
+    if (!Number.isFinite(cleanPrice) || cleanPrice <= 0) {
+      toast.error("Please enter a valid price.");
+      return;
+    }
+
+    // ------------------------------------------
+    // RATING
+    // ------------------------------------------
+
+    const ratingValue = formData.rating
+      ? Number(formData.rating)
+      : 0;
+
+    if (
+      !Number.isFinite(ratingValue) ||
+      ratingValue < 0 ||
+      ratingValue > 5
+    ) {
+      toast.error("Rating must be between 0 and 5.");
+      return;
+    }
+
+    // ------------------------------------------
+    // IMAGES
+    // ------------------------------------------
+
+    const validImages = formData.images.filter(
+      (img) => img && img.trim() !== ""
+    );
+
+    if (validImages.length === 0) {
+      toast.error("Please upload at least one product image.");
+      return;
+    }
+
+    // ------------------------------------------
+    // SLUG
+    // ------------------------------------------
+
+    const slug =
+      formData.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-");
+
+    // ------------------------------------------
+    // PRODUCT OBJECT
+    // ------------------------------------------
+
+    const product = {
+      name: formData.name.trim(),
+
+      slug,
+
+      description: formData.description.trim(),
+
+      category: formData.category,
+
+      // IMPORTANT:
+      // Supabase numeric column gets a NUMBER.
+      price: cleanPrice,
+
+      // First image
+      image: validImages[0],
+
+      // All uploaded images
+      images: validImages,
+
+      badge: formData.badge || null,
+
+      stock: 10,
+
+      featured: false,
+
+      rating: ratingValue,
+    };
+
+    // ------------------------------------------
+    // SAVE PRODUCT
+    // ------------------------------------------
+
+    setLoading(true);
+
+    try {
+      /*
+        IMPORTANT:
+
+        We are NOT using supabase.insert() here.
+
+        ProductContext.addProduct() handles
+        Supabase insertion.
+
+        It also removes any frontend ID so
+        Supabase can generate UUID automatically.
+      */
+
+      const success = await addProduct(product);
+
+      if (!success) {
+        toast.error("Failed to add product.");
+        return;
+      }
+
+      toast.success("Product Added Successfully 🎉");
+
+      // ----------------------------------------
+      // RESET FORM
+      // ----------------------------------------
+
+      setFormData({
+        name: "",
+        category: "",
+        price: "",
+        badge: "",
+        rating: "",
+        description: "",
+        image: "",
+        images: ["", "", "", ""],
+      });
+
+      // ----------------------------------------
+      // REDIRECT
+      // ----------------------------------------
+
+      router.push("/admin/products");
+
+    } catch (error) {
+      console.error("ADD PRODUCT ERROR:", error);
+
+      toast.error(
+        error?.message || "Something went wrong while adding product."
+      );
+
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // ==========================================
+  // UI
+  // ==========================================
 
   return (
     <div className="max-w-5xl mx-auto">
 
+      {/* ======================================
+          HEADER
+      ====================================== */}
+
       <div className="mb-10">
+
         <h1 className="text-4xl font-bold text-gray-800">
           Add New Product
         </h1>
@@ -77,14 +265,24 @@ export default function AddProductPage() {
         <p className="text-gray-500 mt-2">
           Fill all product details below.
         </p>
+
       </div>
+
+      {/* ======================================
+          FORM
+      ====================================== */}
 
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-lg p-8 space-y-6"
       >
 
+        {/* ====================================
+            PRODUCT NAME
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-2">
             Product Name
           </label>
@@ -98,9 +296,15 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           />
+
         </div>
 
+        {/* ====================================
+            CATEGORY
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-2">
             Category
           </label>
@@ -112,32 +316,76 @@ export default function AddProductPage() {
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
             required
           >
-            <option value="">Select Category</option>
-            <option>Home Decor</option>
-            <option>Phone Accessories</option>
-            <option>Keychains</option>
-            <option>Wall Art</option>
-            <option>Jewellery</option>
+
+            <option value="">
+              Select Category
+            </option>
+
+            <option value="Home Decor">
+              Home Decor
+            </option>
+
+            <option value="Phone Accessories">
+              Phone Accessories
+            </option>
+
+            <option value="Keychains">
+              Keychains
+            </option>
+
+            <option value="Wall Art">
+              Wall Art
+            </option>
+
+            <option value="Jewellery">
+              Jewellery
+            </option>
+
           </select>
+
         </div>
 
+        {/* ====================================
+            PRICE
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-2">
             Price
           </label>
 
-          <input
-            type="text"
-            name="price"
-            value={formData.price}
-            onChange={handleChange}
-            placeholder="₹1499"
-            className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
-            required
-          />
+          <div className="relative">
+
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-semibold">
+              ₹
+            </span>
+
+            <input
+              type="text"
+              name="price"
+              value={formData.price}
+              onChange={handleChange}
+              placeholder="1499"
+              inputMode="numeric"
+              className="w-full border rounded-xl px-4 py-3 pl-9 focus:ring-2 focus:ring-purple-500 outline-none"
+              required
+            />
+
+          </div>
+
+          <p className="text-xs text-gray-500 mt-2">
+            Example: 1499
+          </p>
+
         </div>
 
+        {/* ====================================
+            PRODUCT IMAGES
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-4">
             Product Images
           </label>
@@ -172,7 +420,12 @@ export default function AddProductPage() {
 
         </div>
 
+        {/* ====================================
+            BADGE
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-2">
             Badge
           </label>
@@ -183,14 +436,33 @@ export default function AddProductPage() {
             onChange={handleChange}
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
           >
-            <option value="">Select Badge</option>
-            <option>Best Seller</option>
-            <option>New Arrival</option>
-            <option>Trending</option>
+
+            <option value="">
+              Select Badge
+            </option>
+
+            <option value="Best Seller">
+              Best Seller
+            </option>
+
+            <option value="New Arrival">
+              New Arrival
+            </option>
+
+            <option value="Trending">
+              Trending
+            </option>
+
           </select>
+
         </div>
 
+        {/* ====================================
+            RATING
+        ==================================== */}
+
         <div>
+
           <label className="block font-semibold mb-2">
             Rating
           </label>
@@ -201,15 +473,24 @@ export default function AddProductPage() {
             value={formData.rating}
             onChange={handleChange}
             placeholder="4.8"
-            min="1"
+            min="0"
             max="5"
             step="0.1"
             className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
           />
+
+          <p className="text-xs text-gray-500 mt-2">
+            Rating should be between 0 and 5.
+          </p>
+
         </div>
 
+        {/* ====================================
+            DESCRIPTION
+        ==================================== */}
 
         <div>
+
           <label className="block font-semibold mb-2">
             Description
           </label>
@@ -220,33 +501,51 @@ export default function AddProductPage() {
             onChange={handleChange}
             rows={5}
             placeholder="Write product description..."
-            className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
+            className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none resize-none"
             required
           />
 
-          </div>
+        </div>
 
-{/* Buttons */}
-           <div className="flex gap-4 pt-4">
-            <button
+        {/* ====================================
+            BUTTONS
+        ==================================== */}
+
+        <div className="flex gap-4 pt-4">
+
+          <button
             type="submit"
-    className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-3 rounded-xl font-semibold transition"
-  >
-    Save Product
-  </button>
+            disabled={loading}
+            className="bg-purple-700 hover:bg-purple-800 disabled:opacity-60 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-semibold transition duration-300"
+          >
 
-  <button
-    type="button"
-    onClick={() => router.push("/admin/products")}
-    className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-3 rounded-xl font-semibold transition"
-  >
-    Cancel
-  </button>
+            {loading ? (
+              <span className="flex items-center gap-3">
 
-</div>
+                <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
 
-</form>
+                Saving...
 
-</div>
-);
+              </span>
+            ) : (
+              "Save Product"
+            )}
+
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => router.push("/admin/products")}
+            className="bg-gray-200 hover:bg-gray-300 disabled:opacity-60 text-gray-700 px-8 py-3 rounded-xl font-semibold transition duration-300"
+          >
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  );
 }

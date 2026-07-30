@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useProducts } from "@/context/ProductContext";
 import toast from "react-hot-toast";
+
+import { useProducts } from "@/context/ProductContext";
+import ImageUpload from "@/components/ImageUpload";
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -26,11 +28,20 @@ export default function EditProductPage() {
     if (products.length === 0) return;
 
     const product = products.find(
-      (item) => item.id.toString() === params.id
+      (item) => String(item.id) === String(params.id)
     );
 
     if (product) {
-      setFormData(product);
+      setFormData({
+        id: product.id,
+        name: product.name || "",
+        category: product.category || "",
+        price: product.price || "",
+        badge: product.badge || "",
+        rating: product.rating || "",
+        description: product.description || "",
+        image: product.image || "",
+      });
     } else {
       toast.error("Product Not Found");
       router.push("/admin/products");
@@ -44,14 +55,21 @@ export default function EditProductPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    updateProduct(formData);
+    const success = await updateProduct({
+      ...formData,
+      price: Number(formData.price),
+      rating: Number(formData.rating),
+    });
 
-    toast.success("Product Updated Successfully 🎉");
-
-    router.push("/admin/products");
+    if (success) {
+      toast.success("Product Updated Successfully 🎉");
+      router.push("/admin/products");
+    } else {
+      toast.error("Failed to update product");
+    }
   };
 
   return (
@@ -75,8 +93,7 @@ export default function EditProductPage() {
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl shadow-lg p-8 space-y-6"
       >
-
-        {/* Product Name */}
+                {/* Product Name */}
 
         <div>
 
@@ -123,7 +140,7 @@ export default function EditProductPage() {
           </label>
 
           <input
-            type="text"
+            type="number"
             name="price"
             value={formData.price}
             onChange={handleChange}
@@ -133,21 +150,23 @@ export default function EditProductPage() {
 
         </div>
 
-        {/* Image */}
+        {/* Product Image */}
 
         <div>
 
-          <label className="block font-semibold mb-2">
-            Image URL
+          <label className="block font-semibold mb-4">
+            Product Image
           </label>
 
-          <input
-            type="text"
-            name="image"
-            value={formData.image}
-            onChange={handleChange}
-            className="w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none"
-            required
+          <ImageUpload
+            label="Upload Product Image"
+            image={formData.image}
+            setImage={(url) =>
+              setFormData((prev) => ({
+                ...prev,
+                image: url,
+              }))
+            }
           />
 
         </div>
@@ -194,8 +213,7 @@ export default function EditProductPage() {
           />
 
         </div>
-
-        {/* Description */}
+                {/* Description */}
 
         <div>
 

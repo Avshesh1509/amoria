@@ -5,82 +5,294 @@ import autoTable from "jspdf-autotable";
 import toast from "react-hot-toast";
 
 export default function InvoiceButton({ order }) {
+
+  const formatPrice = (price) => {
+    const value = Number(
+      String(price || 0).replace(/[^\d.]/g, "")
+    );
+
+    return value.toLocaleString("en-IN");
+  };
+
   const downloadInvoice = () => {
+
     const doc = new jsPDF();
 
-    // Company
-    doc.setFontSize(22);
-    doc.setTextColor(98, 0, 234);
-    doc.text("AMORIA", 14, 20);
+    // =========================
+    // COMPANY HEADER
+    // =========================
+
+    doc.setFillColor(109, 40, 217);
+    doc.rect(0, 0, 210, 35, "F");
+
+    doc.setTextColor(255);
+
+    doc.setFontSize(24);
+    doc.text("AMORIA", 14, 18);
 
     doc.setFontSize(11);
-    doc.setTextColor(120);
-    doc.text("Premium Handmade Resin Art Store", 14, 28);
-
-    doc.setDrawColor(220);
-    doc.line(14, 34, 196, 34);
-
-    // Invoice Heading
-    doc.setFontSize(16);
-    doc.setTextColor(0);
-    doc.text("INVOICE", 14, 45);
-
-    doc.setFontSize(11);
-
-    doc.text(`Order ID : ${order.id}`, 14, 55);
-    doc.text(`Date : ${order.date}`, 14, 62);
-    doc.text(`Payment : ${order.paymentMethod}`, 14, 69);
-    doc.text(`Status : ${order.status}`, 14, 76);
-
-    // Shipping
-    doc.setFontSize(14);
-    doc.text("Shipping Address", 14, 90);
-
-    doc.setFontSize(11);
-    doc.text(order.shippingAddress.name, 14, 98);
-    doc.text(order.shippingAddress.phone, 14, 105);
-    doc.text(order.shippingAddress.address, 14, 112);
     doc.text(
-      `${order.shippingAddress.city}, ${order.shippingAddress.state}`,
+      "Premium Handmade Resin Art Store",
       14,
-      119
+      28
     );
-    doc.text(order.shippingAddress.pincode, 14, 126);
 
-    // Products Table
+    // =========================
+    // INVOICE TITLE
+    // =========================
+
+    doc.setTextColor(0);
+
+    doc.setFontSize(20);
+    doc.text("INVOICE", 14, 50);
+
+    doc.setFontSize(11);
+
+    doc.text(
+      `Order ID : ${String(order.id).slice(0,8)}`,
+      14,
+      60
+    );
+
+    doc.text(
+      `Date : ${
+        order.created_at
+          ? new Date(
+              order.created_at
+            ).toLocaleString("en-IN")
+          : "-"
+      }`,
+      14,
+      67
+    );
+
+    doc.text(
+      `Payment : ${
+        order.payment_method || "COD"
+      }`,
+      14,
+      74
+    );
+
+    doc.text(
+      `Status : ${order.status}`,
+      14,
+      81
+    );
+
+    // =========================
+    // CUSTOMER DETAILS
+    // =========================
+
+    doc.setFillColor(245,245,245);
+
+    doc.roundedRect(
+      14,
+      90,
+      182,
+      45,
+      3,
+      3,
+      "F"
+    );
+
+    doc.setFontSize(14);
+
+    doc.text(
+      "Customer Details",
+      18,
+      100
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+      `Name : ${order.customer_name}`,
+      18,
+      109
+    );
+
+    doc.text(
+      `Email : ${order.customer_email}`,
+      18,
+      116
+    );
+
+    doc.text(
+      `Phone : ${order.customer_phone}`,
+      18,
+      123
+    );
+        // =========================
+    // SHIPPING ADDRESS
+    // =========================
+
+    doc.setFillColor(245, 245, 245);
+
+    doc.roundedRect(
+      14,
+      142,
+      182,
+      45,
+      3,
+      3,
+      "F"
+    );
+
+    doc.setFontSize(14);
+    doc.text(
+      "Shipping Address",
+      18,
+      152
+    );
+
+    doc.setFontSize(11);
+
+    doc.text(
+      `Address : ${order.address}`,
+      18,
+      161
+    );
+
+    doc.text(
+      `City : ${order.city}`,
+      18,
+      168
+    );
+
+    doc.text(
+      `State : ${order.state}`,
+      18,
+      175
+    );
+
+    doc.text(
+      `Pincode : ${order.pincode}`,
+      18,
+      182
+    );
+
+    // =========================
+    // PRODUCT TABLE
+    // =========================
+
     autoTable(doc, {
-      startY: 138,
+      startY: 195,
 
-      head: [["Product", "Qty", "Price"]],
+      head: [[
+        "Product",
+        "Qty",
+        "Unit Price",
+        "Total"
+      ]],
 
-      body: order.items.map((item) => [
-        item.name,
-        item.quantity || 1,
-        `Rs. ${
-          Number(item.price.replace(/[₹,]/g, "")) *
-          (item.quantity || 1)
-        }`,
-      ]),
+      body: (order.items || []).map((item) => {
+
+        const qty = item.quantity || 1;
+
+        const price = Number(
+          String(item.price)
+            .replace(/[^\d.]/g, "")
+        );
+
+        return [
+
+          item.name,
+
+          qty,
+
+          `Rs. ${formatPrice(price)}`,
+
+          `Rs. ${formatPrice(price * qty)}`
+
+        ];
+
+      }),
 
       theme: "grid",
 
       headStyles: {
         fillColor: [109, 40, 217],
+        textColor: [255, 255, 255],
+        fontStyle: "bold",
+      },
+
+      styles: {
+        fontSize: 10,
+        cellPadding: 4,
+        halign: "center",
+      },
+
+      columnStyles: {
+        0: {
+          halign: "left",
+        },
       },
     });
 
-    const finalY = doc.lastAutoTable.finalY + 15;
+    const finalY =
+      doc.lastAutoTable.finalY + 15;
+          // =========================
+    // GRAND TOTAL
+    // =========================
 
+    doc.setFillColor(109, 40, 217);
+
+    doc.roundedRect(
+      14,
+      finalY - 8,
+      182,
+      18,
+      4,
+      4,
+      "F"
+    );
+
+    doc.setTextColor(255);
     doc.setFontSize(14);
-    doc.text(`Total Amount : Rs. ${order.total}`, 14, finalY);
 
-    doc.setFontSize(12);
-    doc.setTextColor(80);
-    doc.text("Thank you for shopping with AMORIA", 14, finalY + 15);
+    doc.text(
+      `Grand Total : Rs. ${formatPrice(order.total)}`,
+      20,
+      finalY + 3
+    );
 
-    doc.save(`Invoice-${order.id}.pdf`);
+    // =========================
+    // FOOTER
+    // =========================
 
-    toast.success("Invoice Downloaded");
+    doc.setTextColor(90);
+
+    doc.setFontSize(11);
+
+    doc.text(
+      "Thank you for shopping with AMORIA!",
+      14,
+      finalY + 22
+    );
+
+    doc.text(
+      "For support contact: support@amoria.com",
+      14,
+      finalY + 30
+    );
+
+    doc.text(
+      "Website: www.amoria.com",
+      14,
+      finalY + 38
+    );
+
+    // =========================
+    // SAVE PDF
+    // =========================
+
+    doc.save(
+      `AMORIA-Invoice-${String(order.id).slice(0, 8)}.pdf`
+    );
+
+    toast.success("Invoice Downloaded Successfully");
+
   };
 
   return (
@@ -91,4 +303,5 @@ export default function InvoiceButton({ order }) {
       Download Invoice
     </button>
   );
+
 }
