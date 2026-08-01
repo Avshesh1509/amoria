@@ -8,9 +8,9 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 
-// ===============================
+// =======================================
 // LOAD RAZORPAY
-// ===============================
+// =======================================
 
 const loadRazorpay = () => {
   return new Promise((resolve) => {
@@ -32,14 +32,12 @@ const loadRazorpay = () => {
   });
 };
 
-// ===============================
+// =======================================
 // PRICE HELPER
-// ===============================
+// =======================================
 
 const getPrice = (price) => {
-  if (typeof price === "number") {
-    return price;
-  }
+  if (typeof price === "number") return price;
 
   return (
     Number(
@@ -48,9 +46,9 @@ const getPrice = (price) => {
   );
 };
 
-// ===============================
+// =======================================
 // PAYMENT PAGE
-// ===============================
+// =======================================
 
 export default function PaymentPage() {
   const router = useRouter();
@@ -61,27 +59,23 @@ export default function PaymentPage() {
   const [paymentMethod, setPaymentMethod] =
     useState("COD");
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] =
+    useState(false);
 
-  // ===============================
+  // =======================================
   // TOTAL
-  // ===============================
+  // =======================================
 
-  const total = cartItems.reduce(
-    (sum, item) => {
-      const price = getPrice(item.price);
+  const total = cartItems.reduce((sum, item) => {
+    const price = getPrice(item.price);
+    const quantity = Number(item.quantity) || 1;
 
-      const quantity =
-        Number(item.quantity) || 1;
+    return sum + price * quantity;
+  }, 0);
 
-      return sum + price * quantity;
-    },
-    0
-  );
-
-  // ===============================
+  // =======================================
   // SEND ORDER CONFIRMATION EMAIL
-  // ===============================
+  // =======================================
 
   const sendOrderConfirmationEmail = async (
     order
@@ -91,36 +85,35 @@ export default function PaymentPage() {
         "/api/send-order-email",
         {
           method: "POST",
-
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type":
+              "application/json",
           },
-
           body: JSON.stringify({
             order,
           }),
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok || !data.success) {
         console.error(
-          "ORDER EMAIL ERROR:",
+          "EMAIL ERROR:",
           data
         );
-
         return false;
       }
 
       console.log(
-        "✅ Order confirmation email sent"
+        "✅ Order Confirmation Email Sent"
       );
 
       return true;
     } catch (error) {
       console.error(
-        "ORDER EMAIL EXCEPTION:",
+        "EMAIL ERROR:",
         error
       );
 
@@ -128,23 +121,118 @@ export default function PaymentPage() {
     }
   };
 
-  // ===============================
-  // SAVE ORDER
-  // ===============================
+  // =======================================
+  // SEND OWNER WHATSAPP
+  // =======================================
 
-  const saveOrderToDatabase = async (
+  const sendWhatsAppNotification = async (
+    order
+  ) => {
+    try {
+      const response = await fetch(
+        "/api/send-whatsapp-order",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            order,
+          }),
+        }
+      );
+
+      const data =
+        await response.json();
+
+      if (!response.ok || !data.success) {
+        console.error(
+          "OWNER WHATSAPP ERROR:",
+          data
+        );
+
+        return false;
+      }
+
+      console.log(
+        "✅ Owner WhatsApp Sent"
+      );
+
+      return true;
+    } catch (error) {
+      console.error(
+        "OWNER WHATSAPP ERROR:",
+        error
+      );
+
+      return false;
+    }
+  };
+
+  // =======================================
+  // SEND CUSTOMER WHATSAPP
+  // =======================================
+
+  const sendCustomerWhatsApp = async (
+    order
+  ) => {
+    try {
+      const response = await fetch(
+        "/api/send-customer-whatsapp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            order,
+          }),
+        }
+      );
+
+      const data =
+        await response.json();
+
+      if (!response.ok || !data.success) {
+        console.error(
+          "CUSTOMER WHATSAPP ERROR:",
+          data
+        );
+
+        return false;
+      }
+
+      console.log(
+        "✅ Customer WhatsApp Sent"
+      );
+
+      return true;
+    } catch (error) {
+      console.error(
+        "CUSTOMER WHATSAPP ERROR:",
+        error
+      );
+
+      return false;
+    }
+  };
+
+  // =======================================
+  // SAVE ORDER TO DATABASE
+  // =======================================
+    const saveOrderToDatabase = async (
     shipping,
     method,
     razorpayOrderId = null,
     razorpayPaymentId = null
   ) => {
-    // ===============================
-    // AUTH CHECK
-    // ===============================
+    // =======================================
+    // LOGIN CHECK
+    // =======================================
 
     if (!user?.id) {
-      console.error("USER ID NOT FOUND");
-
       toast.error(
         "Please login before placing an order."
       );
@@ -157,24 +245,21 @@ export default function PaymentPage() {
       };
     }
 
-    // ===============================
+    // =======================================
     // CLEAN CART ITEMS
-    // ===============================
+    // =======================================
 
-    const cleanItems = cartItems.map(
-      (item) => ({
-        id: item.id,
-        name: item.name,
-        price: getPrice(item.price),
-        quantity:
-          Number(item.quantity) || 1,
-        image: item.image || "",
-      })
-    );
+    const cleanItems = cartItems.map((item) => ({
+      id: item.id,
+      name: item.name,
+      image: item.image || "",
+      quantity: Number(item.quantity) || 1,
+      price: getPrice(item.price),
+    }));
 
-    // ===============================
+    // =======================================
     // INSERT ORDER
-    // ===============================
+    // =======================================
 
     const { data, error } = await supabase
       .from("orders")
@@ -226,10 +311,6 @@ export default function PaymentPage() {
       .select()
       .single();
 
-    // ===============================
-    // ERROR
-    // ===============================
-
     if (error) {
       console.error(
         "ORDER SAVE ERROR:",
@@ -242,13 +323,8 @@ export default function PaymentPage() {
       };
     }
 
-    // ===============================
-    // SUCCESS
-    // ===============================
-
     console.log(
-      "✅ ORDER SAVED:",
-      data
+      "✅ Order Saved Successfully"
     );
 
     return {
@@ -257,9 +333,9 @@ export default function PaymentPage() {
     };
   };
 
-  // ===============================
-  // DECREASE STOCK
-  // ===============================
+  // =======================================
+  // DECREASE PRODUCT STOCK
+  // =======================================
 
   const decreaseStockAfterOrder =
     async () => {
@@ -267,7 +343,6 @@ export default function PaymentPage() {
         const orderItems =
           cartItems.map((item) => ({
             id: item.id,
-
             quantity:
               Number(item.quantity) || 1,
           }));
@@ -282,17 +357,21 @@ export default function PaymentPage() {
 
         if (error) {
           console.error(
-            "STOCK DECREASE ERROR:",
+            "STOCK UPDATE ERROR:",
             error
           );
 
           return false;
         }
 
+        console.log(
+          "✅ Stock Updated"
+        );
+
         return true;
       } catch (error) {
         console.error(
-          "STOCK DECREASE EXCEPTION:",
+          "STOCK EXCEPTION:",
           error
         );
 
@@ -300,16 +379,15 @@ export default function PaymentPage() {
       }
     };
 
-  // ===============================
+  // =======================================
   // PLACE ORDER
-  // ===============================
-
-  const handlePlaceOrder = async () => {
+  // =======================================
+    const handlePlaceOrder = async () => {
     if (loading) return;
 
-    // ===============================
-    // USER CHECK
-    // ===============================
+    // =======================================
+    // LOGIN CHECK
+    // =======================================
 
     if (!user?.id) {
       toast.error(
@@ -321,24 +399,21 @@ export default function PaymentPage() {
       return;
     }
 
-    // ===============================
-    // CART CHECK
-    // ===============================
+    // =======================================
+    // EMPTY CART CHECK
+    // =======================================
 
     if (cartItems.length === 0) {
-      toast.error(
-        "Your cart is empty!"
-      );
-
+      toast.error("Your cart is empty!");
       return;
     }
 
     setLoading(true);
 
     try {
-      // ===============================
-      // SHIPPING ADDRESS
-      // ===============================
+      // =======================================
+      // GET SHIPPING ADDRESS
+      // =======================================
 
       const savedShipping =
         localStorage.getItem(
@@ -363,10 +438,7 @@ export default function PaymentPage() {
         shipping =
           JSON.parse(savedShipping);
       } catch (error) {
-        console.error(
-          "SHIPPING JSON ERROR:",
-          error
-        );
+        console.error(error);
 
         toast.error(
           "Invalid shipping address!"
@@ -377,9 +449,9 @@ export default function PaymentPage() {
         return;
       }
 
-      // ===============================
-      // COD
-      // ===============================
+      // =======================================
+      // CASH ON DELIVERY
+      // =======================================
 
       if (paymentMethod === "COD") {
         const result =
@@ -398,44 +470,45 @@ export default function PaymentPage() {
           return;
         }
 
-        // ===============================
-        // DECREASE STOCK
-        // ===============================
+        // =======================================
+        // UPDATE STOCK
+        // =======================================
 
-        const stockUpdated =
-          await decreaseStockAfterOrder();
+        await decreaseStockAfterOrder();
 
-        if (!stockUpdated) {
-          toast.error(
-            "Order saved, but stock update failed!"
-          );
-
-          setLoading(false);
-
-          return;
-        }
-
-        // ===============================
-        // SEND CONFIRMATION EMAIL
-        // ===============================
+        // =======================================
+        // SEND EMAIL
+        // =======================================
 
         await sendOrderConfirmationEmail(
           result.order
         );
 
-        // ===============================
+        // =======================================
+        // SEND OWNER WHATSAPP
+        // =======================================
+
+        await sendWhatsAppNotification(
+          result.order
+        );
+
+        // =======================================
+        // SEND CUSTOMER WHATSAPP
+        // =======================================
+
+        await sendCustomerWhatsApp(
+          result.order
+        );
+
+        // =======================================
         // CLEAR CART
-        // ===============================
+        // =======================================
 
         clearCart();
 
         localStorage.removeItem(
           "shippingAddress"
         );
-
-        // ===============================
-        // SUCCESS
-        // ===============================
 
         toast.success(
           "Order Placed Successfully 🎉"
@@ -448,9 +521,9 @@ export default function PaymentPage() {
         return;
       }
 
-      // ===============================
-      // ONLINE PAYMENT
-      // ===============================
+      // =======================================
+      // LOAD RAZORPAY
+      // =======================================
 
       const loaded =
         await loadRazorpay();
@@ -465,9 +538,9 @@ export default function PaymentPage() {
         return;
       }
 
-      // ===============================
+      // =======================================
       // CREATE RAZORPAY ORDER
-      // ===============================
+      // =======================================
 
       const response = await fetch(
         "/api/create-order",
@@ -494,12 +567,7 @@ export default function PaymentPage() {
       ) {
         toast.error(
           data.message ||
-            "Unable to create Razorpay order!"
-        );
-
-        console.error(
-          "CREATE ORDER ERROR:",
-          data
+            "Unable to create Razorpay Order!"
         );
 
         setLoading(false);
@@ -507,9 +575,9 @@ export default function PaymentPage() {
         return;
       }
 
-      // ===============================
+      // =======================================
       // RAZORPAY OPTIONS
-      // ===============================
+      // =======================================
 
       const options = {
         key:
@@ -545,13 +613,10 @@ export default function PaymentPage() {
           color: "#7E22CE",
         },
 
-        // ===============================
+        // =======================================
         // PAYMENT SUCCESS
-        // ===============================
-
-        handler: async function (
-          payment
-        ) {
+        // =======================================
+                handler: async function (payment) {
           try {
             toast.loading(
               "Verifying payment...",
@@ -560,9 +625,9 @@ export default function PaymentPage() {
               }
             );
 
-            // ===============================
+            // =======================================
             // VERIFY PAYMENT
-            // ===============================
+            // =======================================
 
             const verifyResponse =
               await fetch(
@@ -599,11 +664,6 @@ export default function PaymentPage() {
               !verifyResponse.ok ||
               !verifyData.success
             ) {
-              console.error(
-                "PAYMENT VERIFY ERROR:",
-                verifyData
-              );
-
               toast.error(
                 "Payment Verification Failed!"
               );
@@ -613,9 +673,9 @@ export default function PaymentPage() {
               return;
             }
 
-            // ===============================
-            // SAVE ONLINE ORDER
-            // ===============================
+            // =======================================
+            // SAVE ORDER
+            // =======================================
 
             const result =
               await saveOrderToDatabase(
@@ -626,11 +686,6 @@ export default function PaymentPage() {
               );
 
             if (result.error) {
-              console.error(
-                "PAYMENT SUCCESS BUT ORDER SAVE FAILED:",
-                result.error
-              );
-
               toast.error(
                 "Payment Successful but Order Save Failed!"
               );
@@ -640,44 +695,45 @@ export default function PaymentPage() {
               return;
             }
 
-            // ===============================
-            // DECREASE STOCK
-            // ===============================
+            // =======================================
+            // UPDATE STOCK
+            // =======================================
 
-            const stockUpdated =
-              await decreaseStockAfterOrder();
+            await decreaseStockAfterOrder();
 
-            if (!stockUpdated) {
-              toast.error(
-                "Order saved, but stock update failed!"
-              );
-
-              setLoading(false);
-
-              return;
-            }
-
-            // ===============================
-            // SEND CONFIRMATION EMAIL
-            // ===============================
+            // =======================================
+            // SEND EMAIL
+            // =======================================
 
             await sendOrderConfirmationEmail(
               result.order
             );
 
-            // ===============================
+            // =======================================
+            // SEND OWNER WHATSAPP
+            // =======================================
+
+            await sendWhatsAppNotification(
+              result.order
+            );
+
+            // =======================================
+            // SEND CUSTOMER WHATSAPP
+            // =======================================
+
+            await sendCustomerWhatsApp(
+              result.order
+            );
+
+            // =======================================
             // CLEAR CART
-            // ===============================
+            // =======================================
 
             clearCart();
 
             localStorage.removeItem(
               "shippingAddress"
             );
-
-            // ===============================
-            // SUCCESS
-            // ===============================
 
             toast.success(
               "Payment Successful 🎉"
@@ -688,6 +744,7 @@ export default function PaymentPage() {
                 "/order-success"
               );
             }, 500);
+
           } catch (error) {
             console.error(
               "PAYMENT HANDLER ERROR:",
@@ -706,9 +763,9 @@ export default function PaymentPage() {
           }
         },
 
-        // ===============================
-        // PAYMENT CANCEL
-        // ===============================
+        // =======================================
+        // PAYMENT CANCELLED
+        // =======================================
 
         modal: {
           ondismiss: function () {
@@ -720,44 +777,44 @@ export default function PaymentPage() {
           },
         },
       };
-
-      // ===============================
-      // RAZORPAY INSTANCE
-      // ===============================
+            // =======================================
+      // OPEN RAZORPAY
+      // =======================================
 
       const razorpay =
-        new window.Razorpay(
-          options
-        );
+        new window.Razorpay(options);
 
-      // ===============================
+      // =======================================
       // PAYMENT FAILED
-      // ===============================
+      // =======================================
 
       razorpay.on(
         "payment.failed",
         function (response) {
+
           console.error(
-            "RAZORPAY PAYMENT FAILED:",
+            "PAYMENT FAILED:",
             response
           );
 
           setLoading(false);
 
           toast.error(
-            response?.error
-              ?.description ||
+            response?.error?.description ||
               "Payment Failed!"
           );
+
         }
       );
 
-      // ===============================
-      // OPEN RAZORPAY
-      // ===============================
+      // =======================================
+      // OPEN CHECKOUT
+      // =======================================
 
       razorpay.open();
+
     } catch (error) {
+
       console.error(
         "PLACE ORDER ERROR:",
         error
@@ -769,12 +826,13 @@ export default function PaymentPage() {
       );
 
       setLoading(false);
+
     }
   };
 
-  // ===============================
+  // =======================================
   // UI
-  // ===============================
+  // =======================================
 
   return (
     <ProtectedRoute>
@@ -808,9 +866,7 @@ export default function PaymentPage() {
                 <input
                   type="radio"
                   name="paymentMethod"
-                  checked={
-                    paymentMethod === "COD"
-                  }
+                  checked={paymentMethod === "COD"}
                   onChange={() =>
                     setPaymentMethod("COD")
                   }
@@ -825,6 +881,7 @@ export default function PaymentPage() {
                     Pay when your order arrives
                   </p>
                 </div>
+
               </label>
 
               {/* ONLINE */}
@@ -839,9 +896,7 @@ export default function PaymentPage() {
                 <input
                   type="radio"
                   name="paymentMethod"
-                  checked={
-                    paymentMethod === "Online"
-                  }
+                  checked={paymentMethod === "Online"}
                   onChange={() =>
                     setPaymentMethod("Online")
                   }
@@ -856,12 +911,13 @@ export default function PaymentPage() {
                     Secure payment with Razorpay
                   </p>
                 </div>
+
               </label>
 
             </div>
-          </div>
 
-          {/* ORDER SUMMARY */}
+          </div>
+                    {/* ORDER SUMMARY */}
 
           <div className="bg-white rounded-2xl shadow-lg p-8">
 
@@ -872,6 +928,7 @@ export default function PaymentPage() {
             <div className="space-y-4">
 
               {cartItems.map((item) => {
+
                 const price =
                   getPrice(item.price);
 
@@ -883,30 +940,28 @@ export default function PaymentPage() {
                     key={item.id}
                     className="flex justify-between items-center gap-4"
                   >
+
                     <div>
+
                       <p className="font-medium">
                         {item.name}
                       </p>
 
                       <p className="text-sm text-gray-500">
                         ₹
-                        {price.toLocaleString(
-                          "en-IN"
-                        )}{" "}
-                        × {quantity}
+                        {price.toLocaleString("en-IN")} × {quantity}
                       </p>
+
                     </div>
 
                     <span className="font-semibold">
                       ₹
-                      {(
-                        price * quantity
-                      ).toLocaleString(
-                        "en-IN"
-                      )}
+                      {(price * quantity).toLocaleString("en-IN")}
                     </span>
+
                   </div>
                 );
+
               })}
 
             </div>
@@ -915,15 +970,10 @@ export default function PaymentPage() {
 
             <div className="flex justify-between text-2xl font-bold text-purple-700">
 
-              <span>
-                Total
-              </span>
+              <span>Total</span>
 
               <span>
-                ₹
-                {total.toLocaleString(
-                  "en-IN"
-                )}
+                ₹{total.toLocaleString("en-IN")}
               </span>
 
             </div>
@@ -934,7 +984,19 @@ export default function PaymentPage() {
                 loading ||
                 cartItems.length === 0
               }
-              className="w-full mt-8 bg-purple-700 hover:bg-purple-800 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-4 rounded-xl font-semibold transition"
+              className="
+                w-full
+                mt-8
+                bg-purple-700
+                hover:bg-purple-800
+                disabled:bg-gray-400
+                disabled:cursor-not-allowed
+                text-white
+                py-4
+                rounded-xl
+                font-semibold
+                transition
+              "
             >
               {loading
                 ? paymentMethod === "COD"
@@ -946,8 +1008,11 @@ export default function PaymentPage() {
             </button>
 
           </div>
+
         </div>
+
       </div>
+
     </ProtectedRoute>
   );
 }
