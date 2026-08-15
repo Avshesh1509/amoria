@@ -1,42 +1,57 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 const slides = [
   {
-    id: 1,
+    id: "custom-resin-art",
     image: "/banner121.jpg",
     title: "Luxury Handmade Resin Art",
     subtitle:
       "Premium handcrafted resin creations for your home, gifts and custom orders.",
     badge: "✨ Premium Collection",
     button: "Shop Now",
+
+    // CUSTOM RESIN ART PAGE
+    link: "/products",
   },
+
   {
-    id: 2,
+    id: "resin-tray",
     image: "/banner1321.jpg",
     title: "Custom Resin Gifts",
     subtitle:
       "Personalized resin gifts crafted with elegance and creativity.",
     badge: "🎁 Best Seller",
     button: "Explore",
+
+    // PRODUCT PAGE
+    link: "/custom-order",
   },
+
   {
-    id: 3,
+    id: "resin-cover",
     image: "/banner156321.jpg",
     title: "Modern Home Decor",
     subtitle:
       "Luxury resin decor designed to transform every corner beautifully.",
     badge: "🔥 New Arrival",
     button: "View Collection",
+
+    // PRODUCT PAGE
+    link: "/products",
   },
 ];
 
 export default function HeroSlider() {
+  const router = useRouter();
+
   const [current, setCurrent] = useState(0);
+
+  // ================= AUTO SLIDER =================
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -48,11 +63,15 @@ export default function HeroSlider() {
     return () => clearInterval(timer);
   }, []);
 
+  // ================= NEXT =================
+
   const nextSlide = () => {
     setCurrent((prev) =>
       prev === slides.length - 1 ? 0 : prev + 1
     );
   };
+
+  // ================= PREVIOUS =================
 
   const prevSlide = () => {
     setCurrent((prev) =>
@@ -60,10 +79,16 @@ export default function HeroSlider() {
     );
   };
 
+  // ================= OPEN PAGE =================
+
+  const openSlide = (link) => {
+    router.push(link);
+  };
+
   return (
     <section className="relative w-full max-w-7xl mx-auto px-3 sm:px-5 mt-3 sm:mt-8">
 
-      {/* HERO */}
+      {/* ================= HERO ================= */}
 
       <div
         className="
@@ -78,111 +103,39 @@ export default function HeroSlider() {
 
           overflow-hidden
           shadow-2xl
-          bg-[#faf7f5]
+          bg-white
         "
       >
 
-        {/* ================= DECORATIONS ================= */}
-
-        <Image
-          src="/decorations/flower-top-left.png"
-          alt=""
-          width={220}
-          height={220}
-          className="
-            absolute
-            top-0
-            left-0
-            z-30
-
-            w-[75px]
-            h-[75px]
-
-            sm:w-[140px]
-            sm:h-[140px]
-
-            md:w-[220px]
-            md:h-[220px]
-
-            opacity-80
-            sm:opacity-90
-
-            pointer-events-none
-          "
-        />
-
-        <Image
-          src="/decorations/luxury-floral-bouquet.png"
-          alt=""
-          width={300}
-          height={300}
-          className="
-            absolute
-            bottom-0
-            right-0
-            z-30
-
-            w-[100px]
-            h-[100px]
-
-            sm:w-[180px]
-            sm:h-[180px]
-
-            md:w-[300px]
-            md:h-[300px]
-
-            opacity-80
-            sm:opacity-90
-
-            pointer-events-none
-          "
-        />
-
-        <Image
-          src="/decorations/pampas-bouquet.png"
-          alt=""
-          width={220}
-          height={220}
-          className="
-            absolute
-            bottom-0
-            left-0
-            z-30
-
-            w-[85px]
-            h-[85px]
-
-            sm:w-[140px]
-            sm:h-[140px]
-
-            md:w-[220px]
-            md:h-[220px]
-
-            opacity-30
-            sm:opacity-40
-
-            pointer-events-none
-          "
-        />
-
-        {/* ================= SLIDES ================= */}
+ 
+        {/* ===================================================== */}
 
         {slides.map((slide, index) => (
           <div
             key={slide.id}
+            onClick={() => {
+              if (current === index) {
+                openSlide(slide.link);
+              }
+            }}
             className={`
               absolute
               inset-0
+
               transition-opacity
               duration-700
+
+              cursor-pointer
 
               ${
                 current === index
                   ? "opacity-100 z-10"
-                  : "opacity-0 z-0"
+                  : "opacity-0 z-0 pointer-events-none"
               }
             `}
           >
+
+            {/* ================= BANNER IMAGE ================= */}
 
             <Image
               src={slide.image}
@@ -193,9 +146,18 @@ export default function HeroSlider() {
               className="object-cover"
             />
 
-            {/* Overlay */}
+            {/* ================= OVERLAY ================= */}
 
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
+            <div
+              className="
+                absolute
+                inset-0
+                bg-gradient-to-r
+                from-black/55
+                via-black/25
+                to-transparent
+              "
+            />
 
             {/* ================= CONTENT ================= */}
 
@@ -204,7 +166,6 @@ export default function HeroSlider() {
               <div
                 className="
                   w-full
-
                   px-10
                   sm:px-8
                   md:px-12
@@ -237,7 +198,7 @@ export default function HeroSlider() {
                   "
                 >
 
-                  {/* Badge */}
+                  {/* ================= BADGE ================= */}
 
                   <span
                     className="
@@ -269,7 +230,7 @@ export default function HeroSlider() {
                     {slide.badge}
                   </span>
 
-                  {/* TITLE */}
+                  {/* ================= TITLE ================= */}
 
                   <h1
                     className="
@@ -292,7 +253,7 @@ export default function HeroSlider() {
                     {slide.title}
                   </h1>
 
-                  {/* SUBTITLE */}
+                  {/* ================= SUBTITLE ================= */}
 
                   <p
                     className="
@@ -317,7 +278,7 @@ export default function HeroSlider() {
                     {slide.subtitle}
                   </p>
 
-                  {/* FEATURES */}
+                  {/* ================= FEATURES ================= */}
 
                   <div
                     className="
@@ -348,50 +309,51 @@ export default function HeroSlider() {
                     <div>🇮🇳 Made in India</div>
                   </div>
 
-                  {/* BUTTON */}
+                  {/* ================= BUTTON ================= */}
 
-                  <Link href="/products">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openSlide(slide.link);
+                    }}
+                    className="
+                      mt-4
+                      sm:mt-6
+                      md:mt-8
 
-                    <button
-                      className="
-                        mt-4
-                        sm:mt-6
-                        md:mt-8
+                      bg-gradient-to-r
+                      from-purple-700
+                      to-pink-500
 
-                        bg-gradient-to-r
-                        from-purple-700
-                        to-pink-500
+                      text-white
 
-                        text-white
+                      font-semibold
 
-                        font-semibold
+                      px-5
+                      sm:px-7
+                      md:px-8
 
-                        px-5
-                        sm:px-7
-                        md:px-8
+                      py-2
+                      sm:py-3
+                      md:py-4
 
-                        py-2
-                        sm:py-3
-                        md:py-4
+                      rounded-lg
+                      sm:rounded-xl
 
-                        rounded-lg
-                        sm:rounded-xl
+                      text-xs
+                      sm:text-sm
+                      md:text-base
 
-                        text-xs
-                        sm:text-sm
-                        md:text-base
+                      shadow-xl
 
-                        shadow-xl
+                      hover:scale-105
 
-                        hover:scale-105
-
-                        transition
-                      "
-                    >
-                      {slide.button} →
-                    </button>
-
-                  </Link>
+                      transition
+                    "
+                  >
+                    {slide.button} →
+                  </button>
 
                 </div>
 
@@ -402,11 +364,17 @@ export default function HeroSlider() {
           </div>
         ))}
 
-        {/* ================= LEFT ARROW ================= */}
+        {/* ===================================================== */}
+        {/* LEFT ARROW */}
+        {/* ===================================================== */}
 
         <button
-          onClick={prevSlide}
-          aria-label="Previous slide"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            prevSlide();
+          }}
+          aria-label="Previous Slide"
           className="
             absolute
             left-2
@@ -443,14 +411,27 @@ export default function HeroSlider() {
             hover:scale-110
           "
         >
-          <FaChevronLeft className="text-purple-700 text-xs sm:text-sm md:text-lg" />
+          <FaChevronLeft
+            className="
+              text-purple-700
+              text-xs
+              sm:text-sm
+              md:text-lg
+            "
+          />
         </button>
 
-        {/* ================= RIGHT ARROW ================= */}
+        {/* ===================================================== */}
+        {/* RIGHT ARROW */}
+        {/* ===================================================== */}
 
         <button
-          onClick={nextSlide}
-          aria-label="Next slide"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            nextSlide();
+          }}
+          aria-label="Next Slide"
           className="
             absolute
             right-2
@@ -487,10 +468,19 @@ export default function HeroSlider() {
             hover:scale-110
           "
         >
-          <FaChevronRight className="text-purple-700 text-xs sm:text-sm md:text-lg" />
+          <FaChevronRight
+            className="
+              text-purple-700
+              text-xs
+              sm:text-sm
+              md:text-lg
+            "
+          />
         </button>
 
-        {/* ================= DOTS ================= */}
+        {/* ===================================================== */}
+        {/* DOTS */}
+        {/* ===================================================== */}
 
         <div
           className="
@@ -510,10 +500,14 @@ export default function HeroSlider() {
             z-40
           "
         >
-          {slides.map((_, index) => (
+          {slides.map((slide, index) => (
             <button
-              key={index}
-              onClick={() => setCurrent(index)}
+              key={slide.id}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrent(index);
+              }}
               aria-label={`Go to slide ${index + 1}`}
               className={`
                 transition-all
